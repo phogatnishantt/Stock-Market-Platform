@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  portfolio Portfolio[]
+  watchlist Watchlist[]
+  transactions Transaction[]
+}
+
+model Portfolio {
+  id          Int    @id @default(autoincrement())
+  userId      Int
+  stockSymbol String
+  quantity    Int
+  buyPrice    Float
+  user        User   @relation(fields: [userId], references: [id])
+}
+
+model Transaction {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  stockSymbol String
+  type        String   // "buy" | "sell"
+  quantity    Int
+  price       Float
+  timestamp   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model Watchlist {
+  id          Int    @id @default(autoincrement())
+  userId      Int
+  stockSymbol String
+  user        User   @relation(fields: [userId], references: [id])
+  @@unique([userId, stockSymbol])
+}
